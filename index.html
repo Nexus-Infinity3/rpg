@@ -1,0 +1,1230 @@
+@doctype html
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple RPG</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    :root {
+      --bg: #0f1115;
+      --panel: #151923;
+      --panel-2: #1b2230;
+      --accent: #ffb703;
+      --accent-2: #219ebc;
+      --text: #e6edf3;
+      --muted: #9aa5b1;
+      --danger: #ef476f;
+      --good: #06d6a0;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 20% 0%, #1a2130 0%, #0f1115 60%),
+                  radial-gradient(800px 500px at 90% 10%, #1b2b3b 0%, #0f1115 65%);
+      min-height: 100vh;
+    }
+
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      padding: 18px;
+    }
+
+    .title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0 0 12px;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 0.4px;
+    }
+
+    .title span {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 14px;
+    }
+
+    .stat strong { display: block; font-size: 16px; }
+
+    .bar {
+      height: 8px;
+      border-radius: 6px;
+      background: #0c0f16;
+      margin-top: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .bar > div { height: 100%; }
+
+    .btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      font-family: inherit;
+      background: #192233;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.2s ease;
+    }
+    button:hover { background: #22304a; transform: translateY(-1px); }
+    button.primary { background: var(--accent); color: #121212; border: none; }
+    button.danger { background: var(--danger); color: #120a0f; border: none; }
+    button.good { background: var(--good); color: #07130f; border: none; }
+
+    .log {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      background: #0c0f16;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 12px;
+      height: 280px;
+      overflow: auto;
+    }
+
+    .shop, .inventory, .battle, .save, .effects, .skills {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    .muted { color: var(--muted); }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 10;
+    }
+
+    .modal.show { display: flex; }
+
+    .modal-card {
+      background: #151923;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 16px;
+      width: min(520px, 100%);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+
+    .modal-desc {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+      .btns { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <div class="title">
+        <h1>Simple RPG</h1>
+        <span id="seed">seed: --</span>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <strong id="name">Adventurer</strong>
+          <span class="muted" id="race">Race: Human</span>
+          <span class="muted" id="fruit">Fruit: None</span>
+        </div>
+        <div class="stat">
+          <strong id="lv">LV 1</strong>
+          <span class="muted" id="exp">EXP 0 / 100</span>
+          <div class="bar"><div id="expBar" style="width:0%;background:var(--accent)"></div></div>
+        </div>
+        <div class="stat">
+          <strong id="gold">Gold 500</strong>
+          <span class="muted" id="weapon">Weapon: None</span>
+          <span class="muted" id="mastery">Mastery: --</span>
+        </div>
+        <div class="stat">
+          <strong id="hp">HP 100 / 100</strong>
+          <div class="bar"><div id="hpBar" style="width:100%;background:var(--good)"></div></div>
+        </div>
+        <div class="stat">
+          <strong id="mp">MP 50 / 50</strong>
+          <div class="bar"><div id="mpBar" style="width:100%;background:var(--accent-2)"></div></div>
+        </div>
+        <div class="stat">
+          <strong id="atk">ATK 30</strong>
+          <span class="muted" id="def">DEF 10</span>
+          <span class="muted" id="bodyskill">Body Skill: None</span>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button class="primary" id="exploreBtn">Explore</button>
+        <button id="attackBtn">Attack</button>
+        <button id="skillBtn">Fruit Skill</button>
+        <button id="weaponSkillBtn">Weapon Skill</button>
+        <button id="defendBtn">Defend</button>
+        <button id="potionBtn">Use Potion</button>
+        <button id="runBtn" class="danger">Run</button>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="battle card" style="padding:12px">
+        <div class="row">
+          <div>
+            <strong id="enemyName">No Enemy</strong>
+            <div class="muted" id="enemyStats">HP -- / --</div>
+          </div>
+          <span class="pill" id="enemyState">Idle</span>
+        </div>
+        <div class="bar"><div id="enemyBar" style="width:0%;background:var(--danger)"></div></div>
+      </div>
+
+      <div style="height:12px"></div>
+      <div class="log" id="log"></div>
+    </section>
+    <section class="card">
+      <div class="title">
+        <h2 style="margin:0">Town</h2>
+        <span class="muted">Shop, Inventory, Save</span>
+      </div>
+
+      <div class="shop card" style="padding:12px">
+        <strong>Shop</strong>
+        <div class="row"><span>Potion (+30 HP)</span><button id="buyPotion">Buy 20g</button></div>
+        <div class="row"><span>Weapon Gacha</span><button id="buyWeapon">Roll 100g</button></div>
+        <div class="row"><span>Enchant Weapon</span><button id="enchant">Enchant</button></div>
+        <div class="row"><span>Upgrade Weapon</span><button id="upgrade">Upgrade 200g</button></div>
+        <div class="row"><span>Race Gacha</span><button id="race">Roll 300g</button></div>
+        <div class="row"><span>Fruit Gacha</span><button id="fruitRoll">Roll 150g</button></div>
+        <div class="row"><span>Roll Body Skill</span><button id="bodyRoll">Roll</button></div>
+      </div>
+
+      <div class="inventory card" style="padding:12px">
+        <strong>Inventory</strong>
+        <div class="muted" id="inventoryList">(empty)</div>
+        <div class="row">
+          <select id="equipSelect" style="width:100%"></select>
+          <button id="equip">Equip</button>
+        </div>
+        <div class="row">
+          <select id="fruitSelect" style="width:100%"></select>
+          <button id="eatFruit">Eat Fruit</button>
+        </div>
+      </div>
+
+      <div class="skills card" style="padding:12px">
+        <strong>Essences & Achievements</strong>
+        <div class="muted" id="essenceList">Essences: (none)</div>
+        <div class="muted" id="achievementList">Achievements: (none)</div>
+        <div class="muted" id="effectsList">Effects: (none)</div>
+      </div>
+
+      <div class="save card" style="padding:12px">
+        <strong>Save</strong>
+        <div class="grid-2">
+          <button class="good" id="save">Save</button>
+          <button id="load">Load</button>
+        </div>
+        <div class="muted" id="saveInfo">Local storage</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="modal">
+    <div class="modal-card">
+      <h3 class="modal-title" id="modalTitle">Choose</h3>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="grid-2" id="modalOptions"></div>
+    </div>
+  </div>
+
+  <script>
+    const RARITIES = {
+      Normal: 1.0,
+      Rare: 1.5,
+      Epic: 2.0,
+      Legendary: 2.0,
+      Mythic: 3.0,
+      owner_of_star: 4.0
+    };
+
+    const BASE_WEAPONS = {
+      Sword: 20,
+      Axe: 40,
+      Dagger: 35,
+      Katana: 35,
+      Guntlet: 10
+    };
+
+    const EPIC_NAMES = {
+      Sword: "Fantal Executioner",
+      Axe: "Pure Power",
+      Spear: "Dragonheart",
+      Dagger: "Twilight",
+      Katana: "Saviour",
+      Guntlet: "Hope and Despair"
+    };
+
+    const LEGENDARY_NAMES = {
+      Sword: "Death 'VI'",
+      Axe: "Knowledge 'VII'",
+      Dagger: "Space 'I'",
+      Spear: "Time 'II'",
+      Katana: "Life 'V'",
+      Guntlet: "Order 'III'"
+    };
+
+    const MYTIC_NAMES = {
+      Sword: "ETERNITY 'IX'",
+      Axe: "INFINITY 'X'",
+      Dagger: "OMNIVERSE 'VIII'",
+      Spear: "CREATION 'IV'",
+      Katana: "ANNIHILATION 'XII'",
+      Guntlet: "OBLIVION 'XI'"
+    };
+
+    const OWNER_STAR = {
+      katana: "Snowlight",
+      dagger: "guiding light",
+      sword: "Fallen Night",
+      axe: "Asscent",
+      guntlet: "Chaos's Wrath",
+      spear: ""
+    };
+
+    const RARITY_WEAPON_ATK = {
+      Rare: { Sword: 20, Axe: 45, Katana: 35, Dagger: 15, Guntlet: 5 },
+      Epic: { Sword: 50, Axe: 75, Katana: 65, Dagger: 35, Guntlet: 30 },
+      Legendary: { Sword: 60, Axe: 85, Katana: 65, Dagger: 55, Guntlet: 45 },
+      Mythic: { Sword: 80, Axe: 95, Katana: 85, Dagger: 75, Guntlet: 60 },
+      owner_of_star: { Katana: 175, Axe: 200, Dagger: 75 }
+    };
+
+    const ENCHANT_TABLE = [
+      ["Fire", 0.25], ["Poison", 0.25], ["Ice", 0.15],
+      ["Lightning", 0.15], ["Blessed", 0.10],
+      ["Curse", 0.05], ["Celestial", 0.03], ["Hellfire", 0.02],
+      ["Dragon Talon", 0.001], ["Starburst", 0.001]
+    ];
+
+    const racelist = ["Human","Elf","Dwarf","Orc","Goblin","Mink","angel","demon","undead","dragonborn","unlimited power"];
+    const fruitlist = ["control","fire","light","ice","eagal","illusionary"];
+    const bodySkills = ["infinite","shving shadow","shrine","projection sorcery","blood Manipulation"];
+
+    let state = {
+      seed: Math.floor(Math.random() * 100000),
+      name: "Adventurer",
+      lv: 1,
+      exp: 0,
+      expNext: 100,
+      maxHp: 100,
+      hp: 100,
+      atk: 30,
+      def: 10,
+      maxMp: 50,
+      mp: 50,
+      gold: 500,
+      race: "Human",
+      inventory: [],
+      equipped: null,
+      weaponData: {},
+      achievements: { first_blood: false, epic_weapon: false, legendary_weapon: false, mythic_weapon: false },
+      essences: [],
+      essencesUpgraded: [],
+      ownfruit: "",
+      awakened: false,
+      bodySkill: null,
+      mastery: { Sword: 0, Axe: 0, Dagger: 0, Katana: 0, Guntlet: 0, Spear: 0 },
+      effects: { aura: 0, parry: 0, focus: 0, instruct: 0, limit: 0 },
+      enemy: null,
+      inBattle: false,
+      lang: "en"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function log(msg) {
+      const el = $("log");
+      const line = document.createElement("div");
+      line.textContent = msg;
+      el.appendChild(line);
+      el.scrollTop = el.scrollHeight;
+    }
+
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+    function openChoice(title, desc, options) {
+      return new Promise((resolve) => {
+        $("modalTitle").textContent = title;
+        $("modalDesc").textContent = desc || "";
+        const wrap = $("modalOptions");
+        wrap.innerHTML = "";
+        options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.textContent = opt.label;
+          btn.onclick = () => {
+            $("modal").classList.remove("show");
+            resolve(opt.value ?? i);
+          };
+          wrap.appendChild(btn);
+        });
+        $("modal").classList.add("show");
+      });
+    }
+
+    const I18N = {
+      en: {
+        explore: "Explore",
+        attack: "Attack",
+        fruitSkill: "Fruit Skill",
+        weaponSkill: "Weapon Skill",
+        defend: "Defend",
+        potion: "Use Potion",
+        run: "Run",
+        town: "Town",
+        shop: "Shop",
+        inventory: "Inventory",
+        save: "Save",
+        buyPotion: "Buy 20g",
+        rollWeapon: "Roll 100g",
+        enchant: "Enchant",
+        upgrade: "Upgrade 200g",
+        rollRace: "Roll 300g",
+        rollFruit: "Roll 150g",
+        rollBody: "Roll",
+        eatFruit: "Eat Fruit",
+        langTitle: "Choose Language",
+        namePrompt: "Enter your character name",
+        nameDefault: "Adventurer",
+        msg: {
+          welcome: "Welcome to Simple RPG (Web Edition)",
+          alreadyBattle: "Already in battle",
+          noEnemy: "No enemy",
+          noWeapon: "No weapon equipped",
+          noPotion: "No potion",
+          notEnoughGold: "Not enough gold",
+          boughtPotion: "Bought Health Potion",
+          escaped: "You escaped",
+          enemyAppears: "Enemy Appears! HP {hp}",
+          enemyAttacks: "Enemy attacks for {dmg}",
+          enemyDefeated: "Enemy defeated! Rewards: +25 Gold, +35 EXP",
+          youObtained: "You obtained a {item}!",
+          noEvent: "No event this time.",
+          teacherAppears: "An ability teacher appears!",
+          learnedAura: "You learned Aura!",
+          learnedParry: "You learned Parry!",
+          learnedFocus: "You learned Focus!",
+          learnedInstrict: "You learned Instrict!",
+          learnedLimit: "You learned Limit Break!",
+          masteryLow: "Mastery too low",
+          noFruit: "You have no fruit ability",
+          fruitAwakened: "Fruit awakened",
+          equipped: "Equipped {item}",
+          ateFruit: "You ate {item}",
+          gameSaved: "Game Saved",
+          gameLoaded: "Game Loaded",
+          saveCorrupted: "Save corrupted",
+          domainOn: "Domain Activated",
+          domainOff: "Domain Deactivated",
+          attackFor: "You attack for {dmg}",
+          skillHits: "{skill} skill hits for {dmg}",
+          burnDeals: "Burn deals 5 damage",
+          poisonDeals: "Poison deals 3 damage",
+          slicedDeals: "Sliced deals 4 damage",
+          parryHeals: "Parry heals {heal}",
+          defendTake: "Defend and take {dmg}",
+          defeatedRevived: "You were defeated and revived",
+          upgradedWith: "Upgraded with {essence} Essence",
+          upgradedWeapon: "Upgraded {weapon} to ATK {atk}",
+          enchantedWith: "Enchanted with {ench}",
+          obtainedWeapon: "Obtained {rarity} weapon: {name} (ATK {atk})",
+          noSave: "No save found",
+          potionHeals: "Potion heals {heal}",
+          foundFruit: "You found a mysterious fruit!",
+          noWeaponSkill: "No weapon skill for this weapon",
+          raceNow: "You are now a {race}!",
+          bodyskillGot: "You have obtained the bodyskill: {skill}",
+          instructDodged: "Instrict dodged the enemy attack"
+        }
+      },
+      ko: {
+        explore: "탐험",
+        attack: "공격",
+        fruitSkill: "열매 스킬",
+        weaponSkill: "무기 스킬",
+        defend: "방어",
+        potion: "포션 사용",
+        run: "도망",
+        town: "마을",
+        shop: "상점",
+        inventory: "인벤토리",
+        save: "저장",
+        buyPotion: "20골드 구매",
+        rollWeapon: "100골드 뽑기",
+        enchant: "강화",
+        upgrade: "200골드 업그레이드",
+        rollRace: "300골드 뽑기",
+        rollFruit: "150골드 뽑기",
+        rollBody: "뽑기",
+        eatFruit: "열매 먹기",
+        langTitle: "언어 선택",
+        namePrompt: "캐릭터 이름을 입력하세요",
+        nameDefault: "모험가",
+        msg: {
+          welcome: "Simple RPG에 오신 걸 환영합니다",
+          alreadyBattle: "이미 전투 중입니다",
+          noEnemy: "적이 없습니다",
+          noWeapon: "장착한 무기가 없습니다",
+          noPotion: "포션이 없습니다",
+          notEnoughGold: "골드가 부족합니다",
+          boughtPotion: "포션을 구매했습니다",
+          escaped: "도망쳤습니다",
+          enemyAppears: "적이 나타났다! HP {hp}",
+          enemyAttacks: "적이 {dmg} 데미지를 줬습니다",
+          enemyDefeated: "적을 처치했습니다! 보상: +25골드, +35EXP",
+          youObtained: "{item}을(를) 획득!",
+          noEvent: "이번엔 아무 일도 없었다.",
+          teacherAppears: "능력 교관이 나타났다!",
+          learnedAura: "오라를 배웠습니다!",
+          learnedParry: "패리를 배웠습니다!",
+          learnedFocus: "집중을 배웠습니다!",
+          learnedInstrict: "인스트릭트를 배웠습니다!",
+          learnedLimit: "리밋 브레이크를 배웠습니다!",
+          masteryLow: "마스터리가 부족합니다",
+          noFruit: "열매 능력이 없습니다",
+          fruitAwakened: "열매가 각성되었습니다",
+          equipped: "{item} 장착",
+          ateFruit: "{item}을(를) 먹었습니다",
+          gameSaved: "게임 저장 완료",
+          gameLoaded: "게임 불러오기 완료",
+          saveCorrupted: "저장 데이터가 손상되었습니다",
+          domainOn: "도메인 활성화",
+          domainOff: "도메인 비활성화",
+          attackFor: "{dmg} 데미지로 공격",
+          skillHits: "{skill} 스킬로 {dmg} 데미지",
+          burnDeals: "화상 5 데미지",
+          poisonDeals: "독 3 데미지",
+          slicedDeals: "출혈 4 데미지",
+          parryHeals: "패리로 {heal} 회복",
+          defendTake: "방어, {dmg} 데미지 받음",
+          defeatedRevived: "패배했지만 부활했습니다",
+          upgradedWith: "{essence} 에센스로 강화",
+          upgradedWeapon: "{weapon} 공격력이 {atk}로 증가",
+          enchantedWith: "{ench} 부여",
+          obtainedWeapon: "{rarity} 무기 획득: {name} (ATK {atk})",
+          noSave: "저장 데이터가 없습니다",
+          potionHeals: "포션으로 {heal} 회복",
+          foundFruit: "신비한 열매를 발견했다!",
+          noWeaponSkill: "이 무기에는 스킬이 없습니다",
+          raceNow: "{race} 종족이 되었습니다!",
+          bodyskillGot: "바디스킬 획득: {skill}",
+          instructDodged: "인스트릭트로 공격을 회피했습니다"
+        }
+      }
+    };
+
+    function applyLanguage() {
+      const t = I18N[state.lang] || I18N.en;
+      $("exploreBtn").textContent = t.explore;
+      $("attackBtn").textContent = t.attack;
+      $("skillBtn").textContent = t.fruitSkill;
+      $("weaponSkillBtn").textContent = t.weaponSkill;
+      $("defendBtn").textContent = t.defend;
+      $("potionBtn").textContent = t.potion;
+      $("runBtn").textContent = t.run;
+      document.querySelectorAll(".title h2")[0].textContent = t.town;
+      document.querySelectorAll(".shop strong")[0].textContent = t.shop;
+      document.querySelectorAll(".inventory strong")[0].textContent = t.inventory;
+      document.querySelectorAll(".save strong")[0].textContent = t.save;
+      $("buyPotion").textContent = t.buyPotion;
+      $("buyWeapon").textContent = t.rollWeapon;
+      $("enchant").textContent = t.enchant;
+      $("upgrade").textContent = t.upgrade;
+      $("race").textContent = t.rollRace;
+      $("fruitRoll").textContent = t.rollFruit;
+      $("bodyRoll").textContent = t.rollBody;
+      $("eatFruit").textContent = t.eatFruit;
+    }
+
+    function tr(key, vars) {
+      const t = (I18N[state.lang] || I18N.en).msg || {};
+      let msg = t[key] || (I18N.en.msg && I18N.en.msg[key]) || key;
+      if (vars) {
+        Object.keys(vars).forEach((k) => {
+          msg = msg.replace(`{${k}}`, vars[k]);
+        });
+      }
+      return msg;
+    }
+    function updateUI() {
+      $("seed").textContent = `seed: ${state.seed}`;
+      $("name").textContent = state.name;
+      $("race").textContent = `Race: ${state.race}`;
+      $("fruit").textContent = `Fruit: ${state.ownfruit || "None"}`;
+      $("lv").textContent = `LV ${state.lv}`;
+      $("exp").textContent = `EXP ${state.exp} / ${state.expNext}`;
+      $("gold").textContent = `Gold ${state.gold}`;
+      $("weapon").textContent = `Weapon: ${state.equipped ?? "None"}`;
+      const mastery = state.equipped && state.weaponData[state.equipped]
+        ? state.mastery[state.weaponData[state.equipped].base] || 0
+        : 0;
+      $("mastery").textContent = `Mastery: ${mastery}`;
+      $("hp").textContent = `HP ${state.hp} / ${state.maxHp}`;
+      $("mp").textContent = `MP ${state.mp} / ${state.maxMp}`;
+      $("atk").textContent = `ATK ${state.atk}`;
+      $("def").textContent = `DEF ${state.def}`;
+      $("bodyskill").textContent = `Body Skill: ${state.bodySkill ?? "None"}`;
+
+      $("hpBar").style.width = `${(state.hp / state.maxHp) * 100}%`;
+      $("mpBar").style.width = `${(state.mp / state.maxMp) * 100}%`;
+      $("expBar").style.width = `${(state.exp / state.expNext) * 100}%`;
+
+      const inv = state.inventory.length ? state.inventory.join(", ") : "(empty)";
+      $("inventoryList").textContent = inv;
+
+      const sel = $("equipSelect");
+      sel.innerHTML = "";
+      state.inventory.forEach((it) => {
+        if (state.weaponData[it]) {
+          const opt = document.createElement("option");
+          opt.value = it;
+          opt.textContent = it;
+          sel.appendChild(opt);
+        }
+      });
+
+      const fruitSel = $("fruitSelect");
+      fruitSel.innerHTML = "";
+      state.inventory.forEach((it) => {
+        if (fruitlist.includes(it)) {
+          const opt = document.createElement("option");
+          opt.value = it;
+          opt.textContent = it;
+          fruitSel.appendChild(opt);
+        }
+      });
+
+      const ess = state.essences.length ? state.essences.join(", ") : "(none)";
+      $("essenceList").textContent = `Essences: ${ess}`;
+
+      const ach = Object.entries(state.achievements)
+        .filter(([, v]) => v)
+        .map(([k]) => k)
+        .join(", ") || "(none)";
+      $("achievementList").textContent = `Achievements: ${ach}`;
+
+      const fx = [];
+      if (state.effects.aura > 0) fx.push(`Aura ${state.effects.aura}`);
+      if (state.effects.parry > 0) fx.push(`Parry ${state.effects.parry}`);
+      if (state.effects.focus > 0) fx.push(`Focus ${state.effects.focus}`);
+      if (state.effects.instruct > 0) fx.push(`Instrict ${state.effects.instruct}`);
+      if (state.effects.limit > 0) fx.push(`Limit ${state.effects.limit}`);
+      $("effectsList").textContent = `Effects: ${fx.join(", ") || "(none)"}`;
+
+      if (!state.enemy) {
+        $("enemyName").textContent = "No Enemy";
+        $("enemyStats").textContent = "HP -- / --";
+        $("enemyState").textContent = "Idle";
+        $("enemyBar").style.width = "0%";
+      } else {
+        $("enemyName").textContent = state.enemy.name;
+        $("enemyStats").textContent = `HP ${state.enemy.hp} / ${state.enemy.maxHp}`;
+        $("enemyState").textContent = state.inBattle ? "Battle" : "Idle";
+        $("enemyBar").style.width = `${(state.enemy.hp / state.enemy.maxHp) * 100}%`;
+      }
+    }
+
+    function levelUp() {
+      while (state.exp >= state.expNext) {
+        state.exp -= state.expNext;
+        state.lv += 1;
+        state.expNext = Math.floor(state.expNext * 1.5);
+        state.maxHp += 20;
+        state.atk += 5;
+        state.def += 2;
+        state.maxMp += 10;
+        state.hp = state.maxHp;
+        state.mp = state.maxMp;
+        log(`LEVEL UP! LV ${state.lv}`);
+      }
+    }
+
+    function randomWeapon() {
+      const base2 = Object.keys(BASE_WEAPONS)[Math.floor(Math.random() * 5)];
+      const roll = Math.random();
+      let rarity = "Normal";
+      if (roll < 0.5) rarity = "Normal";
+      else if (roll < 0.8) rarity = "Rare";
+      else if (roll < 0.95) rarity = "Epic";
+      else if (roll < 0.99) rarity = "Legendary";
+      else if (roll < 0.999) rarity = "Mythic";
+
+      let name = base2;
+      let atk = BASE_WEAPONS[base2];
+      if (rarity === "Rare") { name = `Experted ${base2}`; atk = RARITY_WEAPON_ATK.Rare[base2]; }
+      if (rarity === "Epic") { name = EPIC_NAMES[base2]; atk = RARITY_WEAPON_ATK.Epic[base2]; }
+      if (rarity === "Legendary") { name = LEGENDARY_NAMES[base2]; atk = RARITY_WEAPON_ATK.Legendary[base2]; }
+      if (rarity === "Mythic") { name = MYTIC_NAMES[base2]; atk = RARITY_WEAPON_ATK.Mythic[base2]; }
+
+      state.weaponData[name] = { atk, rarity, base: base2 };
+      state.inventory.push(name);
+      if (rarity === "Epic") state.achievements.epic_weapon = true;
+      if (rarity === "Legendary") state.achievements.legendary_weapon = true;
+      if (rarity === "Mythic") state.achievements.mythic_weapon = true;
+      log(tr("obtainedWeapon", { rarity, name, atk }));
+    }
+
+    function enchantWeapon() {
+      if (!state.equipped || !state.weaponData[state.equipped]) {
+        log(tr("noWeapon"));
+        return;
+      }
+      const w = state.weaponData[state.equipped];
+      const roll = Math.random();
+      let acc = 0;
+      let enchant = null;
+      for (const [e, p] of ENCHANT_TABLE) {
+        acc += p;
+        if (roll <= acc) { enchant = e; break; }
+      }
+      const mult = RARITIES[w.rarity] || 1;
+      let atk = w.atk;
+      if (enchant === "Fire") atk += Math.floor(6 * mult);
+      else if (enchant === "Poison") atk += Math.floor(7 * mult);
+      else if (enchant === "Ice") atk += Math.floor(8 * mult);
+      else if (enchant === "Lightning") atk += Math.floor(9 * mult);
+      else if (enchant === "Blessed") atk += Math.floor(20 * mult);
+      else if (enchant === "Curse") atk -= Math.floor(5 * mult);
+      else if (enchant === "Celestial") atk += Math.floor(40 * mult);
+      else if (enchant === "Hellfire") atk += Math.floor(25 * mult);
+
+      w.atk = atk;
+      state.atk = atk;
+      log(tr("enchantedWith", { ench: enchant }));
+    }
+
+    function upgradeWeapon() {
+      if (!state.equipped || !state.weaponData[state.equipped]) {
+        log(tr("noWeapon"));
+        return;
+      }
+      if (state.gold < 200) return log(tr("notEnoughGold"));
+      state.gold -= 200;
+      const w = state.weaponData[state.equipped];
+      w.atk += 10;
+
+      if (state.essences.includes("Essence of Fire") && !state.essencesUpgraded.includes("fire")) {
+        w.atk += 10;
+        state.essencesUpgraded.push("fire");
+        state.essences = state.essences.filter((e) => e !== "Essence of Fire");
+        log(tr("upgradedWith", { essence: "Fire" }));
+      }
+      if (state.essences.includes("Essence of Light") && !state.essencesUpgraded.includes("light")) {
+        w.atk += 20;
+        state.essencesUpgraded.push("light");
+        state.essences = state.essences.filter((e) => e !== "Essence of Light");
+        log(tr("upgradedWith", { essence: "Light" }));
+      }
+      if (state.essences.includes("Essence of Control") && !state.essencesUpgraded.includes("control")) {
+        w.atk += 30;
+        state.essencesUpgraded.push("control");
+        state.essences = state.essences.filter((e) => e !== "Essence of Control");
+        log(tr("upgradedWith", { essence: "Control" }));
+      }
+
+      state.atk = w.atk;
+      log(tr("upgradedWeapon", { weapon: state.equipped, atk: w.atk }));
+    }
+
+    function rollRace() {
+      if (state.gold < 300) return log(tr("notEnoughGold"));
+      state.gold -= 300;
+      const race = racelist[Math.floor(Math.random() * racelist.length)];
+      state.race = race;
+      if (race === "Human") { state.maxHp = 10 ** state.lv; state.atk = 10 ** state.lv; state.def = 10 ** state.lv; }
+      if (race === "Elf") { state.maxHp = 10 ** state.lv; state.atk = 10 ** state.lv + 10; state.def = 10 ** state.lv + 3; }
+      if (race === "Dwarf") { state.maxHp = 10 ** state.lv + 20; state.atk = 10 ** state.lv + 3; state.def = 10 ** state.lv + 25; }
+      if (race === "Orc") { state.maxHp = 10 ** state.lv + 50; state.atk = 10 ** state.lv + 8; state.def = 10 ** state.lv + 7; }
+      if (race === "Mink") { state.maxHp = 10 ** state.lv + 50; state.atk = 10 ** state.lv + 8; state.def = 10 ** state.lv + 7; }
+      if (race === "angel") { state.maxHp -= 5; state.atk -= 2; state.def -= 3; }
+      if (race === "demon") { state.maxHp -= 10; state.atk -= 5; state.def -= 5; }
+      if (race === "undead") { state.maxHp = 150 ** state.lv; state.atk = 50 ** state.lv; state.def = 100 ** state.lv; }
+      if (race === "dragonborn") { state.maxHp = 150 ** state.lv; state.atk = 50 ** state.lv; state.def = 100 ** state.lv; }
+      if (race === "unlimited power") { state.maxHp = 666 ** state.lv; state.atk = 666 ** state.lv; state.def = 666 ** state.lv; }
+      state.hp = state.maxHp;
+      log(tr("raceNow", { race }));
+    }
+
+    function rollFruit() {
+      if (state.gold < 150) return log(tr("notEnoughGold"));
+      state.gold -= 150;
+      const fruit = fruitlist[Math.floor(Math.random() * fruitlist.length)];
+      state.inventory.push(fruit);
+      log(tr("youObtained", { item: `${fruit} relic` }));
+    }
+
+    function rollBodySkill() {
+      const skill = bodySkills[Math.floor(Math.random() * bodySkills.length)];
+      state.bodySkill = skill;
+      log(tr("bodyskillGot", { skill }));
+    }
+
+    function awakenFruit() {
+      if (state.awakened || !state.ownfruit) return;
+      if (state.ownfruit === "light") {
+        state.atk += 10;
+        state.maxMp += 20;
+      } else if (state.ownfruit === "fire") {
+        state.atk += 15;
+        state.maxHp += 30;
+      } else if (state.ownfruit === "control") {
+        state.def -= 20;
+        state.maxMp += 100;
+      }
+      state.awakened = true;
+      log(tr("fruitAwakened"));
+    }
+
+    function startBattle() {
+      const hp = Math.floor(60 + Math.random() * 30) + state.lv ** 2;
+      const atk = Math.floor(12 + Math.random() * 24);
+      state.enemy = { name: "Wild Enemy", hp, maxHp: hp, atk, burn: 0, poison: 0, sliced: 0 };
+      state.inBattle = true;
+      log(tr("enemyAppears", { hp }));
+    }
+
+    function applyDots() {
+      if (!state.enemy) return;
+      if (state.enemy.burn > 0) {
+        state.enemy.hp -= 5; state.enemy.burn -= 1; log(tr("burnDeals"));
+      }
+      if (state.enemy.poison > 0) {
+        state.enemy.hp -= 3; state.enemy.poison -= 1; log(tr("poisonDeals"));
+      }
+      if (state.enemy.sliced > 0) {
+        state.enemy.hp -= 4; state.enemy.sliced -= 1; log(tr("slicedDeals"));
+      }
+    }
+
+    function reduceEffects() {
+      if (state.effects.aura > 0) state.effects.aura -= 1;
+      if (state.effects.parry > 0) state.effects.parry -= 1;
+      if (state.effects.focus > 0) state.effects.focus -= 1;
+      if (state.effects.instruct > 0) state.effects.instruct -= 1;
+      if (state.effects.limit > 0) state.effects.limit -= 1;
+    }
+
+    function enemyTurn() {
+      if (!state.enemy || state.enemy.hp <= 0) return;
+      if (state.effects.instruct > 0) {
+        log(tr("instructDodged"));
+        reduceEffects();
+        return;
+      }
+      const dmg = Math.max(0, state.enemy.atk - Math.floor(Math.random() * 6));
+      const finalDmg = Math.max(0, dmg - (state.effects.aura > 0 ? 10 : 0));
+      state.hp = clamp(state.hp - finalDmg, 0, state.maxHp);
+      log(tr("enemyAttacks", { dmg: finalDmg }));
+      if (state.effects.parry > 0) {
+        const heal = Math.floor(finalDmg * 0.2);
+        state.hp = clamp(state.hp + heal, 0, state.maxHp);
+        log(tr("parryHeals", { heal }));
+      }
+      reduceEffects();
+      if (state.hp <= 0) {
+        log(tr("defeatedRevived"));
+        state.hp = state.maxHp;
+        state.inBattle = false;
+        state.enemy = null;
+      }
+    }
+
+    function winBattle() {
+      state.inBattle = false;
+      state.enemy = null;
+      state.gold += 25;
+      state.exp += 35;
+      state.achievements.first_blood = true;
+
+      const essens = ["Essence of Fire", "Essence of Light", "Essence of Control"];
+      const reward = essens[Math.floor(Math.random() * essens.length)];
+      state.essences.push(reward);
+      log(tr("youObtained", { item: reward }));
+
+      log(tr("enemyDefeated"));
+      levelUp();
+
+      const e = Math.random();
+      if (e < 0.3) {
+        rollFruit();
+        log(tr("foundFruit"));
+      } else if (e >= 0.3) {
+        log(tr("noEvent"));
+      }
+      if (e >= 0.7) {
+        log(tr("teacherAppears"));
+        abilityTeacher();
+      }
+    }
+
+    function gainMastery() {
+      if (!state.equipped || !state.weaponData[state.equipped]) return;
+      const base = state.weaponData[state.equipped].base;
+      state.mastery[base] = (state.mastery[base] || 0) + 5;
+    }
+
+    function attack() {
+      if (!state.inBattle || !state.enemy) return log(tr("noEnemy"));
+      applyDots();
+      const dmg = Math.max(0, state.atk - Math.floor(Math.random() * 6));
+      state.enemy.hp -= dmg;
+      if (state.essencesUpgraded.includes("fire")) state.enemy.burn += 2;
+      if (state.essencesUpgraded.includes("control")) state.enemy.sliced += 2;
+      if (state.essencesUpgraded.includes("light")) state.enemy.poison += 2;
+      log(tr("attackFor", { dmg }));
+      gainMastery();
+      if (state.enemy.hp <= 0) return winBattle();
+      enemyTurn();
+    }
+    async function fruitSkill() {
+      if (!state.inBattle || !state.enemy) return log(tr("noEnemy"));
+      applyDots();
+      const fruit = state.ownfruit;
+      if (!fruit) { log(tr("noFruit")); return enemyTurn(); }
+
+      let dmg = 0;
+      if (fruit === "control") {
+        const choice = await openChoice("Control Skill", "Choose", [
+          { label: "Domain On", value: "on" },
+          { label: "Domain Off", value: "off" },
+          { label: "Total Concentration", value: 75 },
+          { label: "Spatial Sever", value: 60 }
+        ]);
+        if (choice === "on") log(tr("domainOn"));
+        else if (choice === "off") log(tr("domainOff"));
+        else dmg = choice;
+      } else if (fruit === "fire") {
+        const choice = await openChoice("Fire Skill", "Choose", [
+          { label: "Fire Bullets", value: 20 },
+          { label: "Fireball", value: 20 },
+          { label: "HELLCORE", value: "hellcore" },
+          { label: "Prominence Burst", value: "burst" }
+        ]);
+        if (choice === "hellcore") {
+          dmg = Math.floor(state.enemy.hp / 2);
+        } else if (choice === "burst") {
+          dmg = Math.floor(state.enemy.hp / (3 + Math.floor(Math.random() * 8)));
+        } else dmg = choice;
+      } else if (fruit === "light") {
+        const choice = await openChoice("Light Skill", "Choose", [
+          { label: "Rayer", value: 45 },
+          { label: "Refliction", value: 40 },
+          { label: "Divine Arrow", value: 30 },
+          { label: "Warth of GOD", value: 135 }
+        ]);
+        dmg = choice;
+      } else if (fruit === "eagal") {
+        const choice = await openChoice("Eagal Skill", "Choose", [
+          { label: "Wind Burst", value: 25 },
+          { label: "Feather Storm", value: 35 },
+          { label: "Bone Crusher", value: 65 },
+          { label: "Avain Propulsion", value: 105 }
+        ]);
+        dmg = choice;
+      } else if (fruit === "illusionary") {
+        const choice = await openChoice("Illusionary Skill", "Choose", [
+          { label: "Mirror Image", value: 30 },
+          { label: "Phantom Strike", value: 50 },
+          { label: "Illusion", value: 80 },
+          { label: "Crescent Dash", value: "kill" }
+        ]);
+        if (choice === "kill") dmg = state.enemy.hp;
+        else dmg = choice;
+      }
+
+      if (dmg > 0) {
+        state.enemy.hp -= dmg;
+        log(tr("skillHits", { skill: fruit, dmg }));
+      }
+      gainMastery();
+      if (state.enemy.hp <= 0) return winBattle();
+      enemyTurn();
+    }
+
+    async function weaponSkill() {
+      if (!state.inBattle || !state.enemy) return log(tr("noEnemy"));
+      if (!state.equipped || !state.weaponData[state.equipped]) return log(tr("noWeapon"));
+
+      const base = state.weaponData[state.equipped].base;
+      const mastery = state.mastery[base] || 0;
+
+      if (base === "Katana") {
+        const choice = await openChoice("Katana Skill", "", [
+          { label: "Wolf Fang Rush", value: 40 },
+          { label: "Dragon Hurricane (Mastery 100)", value: "dh" }
+        ]);
+        if (choice === "dh") {
+          if (mastery < 100) return log(tr("masteryLow"));
+          state.enemy.hp -= 65;
+          log("Dragon Hurricane deals 65 damage");
+        } else {
+          state.enemy.hp -= 40;
+          log("Wolf Fang Rush deals 40 damage");
+        }
+      } else if (base === "Axe") {
+        const choice = await openChoice("Axe Skill", "", [
+          { label: "Windbracker", value: 45 },
+          { label: "Quakespare (Mastery 100)", value: "qs" }
+        ]);
+        if (choice === "qs") {
+          if (mastery < 100) return log(tr("masteryLow"));
+          state.enemy.hp -= 50;
+          log("Quakespare deals 50 damage");
+        } else {
+          state.enemy.hp -= 45;
+          log("Windbracker deals 45 damage");
+        }
+      } else {
+        return log(tr("noWeaponSkill"));
+      }
+
+      gainMastery();
+      if (state.enemy.hp <= 0) return winBattle();
+      enemyTurn();
+    }
+
+    function defend() {
+      if (!state.inBattle || !state.enemy) return log(tr("noEnemy"));
+      applyDots();
+      const dmg = Math.max(0, state.enemy.atk - state.def);
+      state.hp = clamp(state.hp - dmg, 0, state.maxHp);
+      log(tr("defendTake", { dmg }));
+      if (state.hp <= 0) {
+        log(tr("defeatedRevived"));
+        state.hp = state.maxHp;
+        state.inBattle = false;
+        state.enemy = null;
+      }
+    }
+
+    function usePotion() {
+      const idx = state.inventory.indexOf("Health Potion");
+      if (idx === -1) return log(tr("noPotion"));
+      state.inventory.splice(idx, 1);
+      const heal = 30;
+      state.hp = clamp(state.hp + heal, 0, state.maxHp);
+      log(tr("potionHeals", { heal }));
+    }
+
+    function runAway() {
+      if (!state.inBattle) return log(tr("noEnemy"));
+      state.inBattle = false;
+      state.enemy = null;
+      log(tr("escaped"));
+    }
+
+    async function abilityTeacher() {
+      const choice = await openChoice("Ability Teacher", "Learn a new ability", [
+        { label: "Aura (+DEF 10, 3 turns)", value: "aura" },
+        { label: "Parry (heal 20% damage, 3 turns)", value: "parry" },
+        { label: "Focus (+ATK 15, 3 turns)", value: "focus" },
+        { label: "Instrict (dodge, 3 turns)", value: "instruct" },
+        { label: "Limit Break (+20 stats, 3 turns)", value: "limit" }
+      ]);
+
+      if (choice === "aura") {
+        state.effects.aura = 3;
+        log(tr("learnedAura"));
+      } else if (choice === "parry") {
+        state.effects.parry = 3;
+        log(tr("learnedParry"));
+      } else if (choice === "focus") {
+        state.effects.focus = 3;
+        state.atk += 15;
+        log(tr("learnedFocus"));
+      } else if (choice === "instruct") {
+        state.effects.instruct = 3;
+        log(tr("learnedInstrict"));
+      } else if (choice === "limit") {
+        state.effects.limit = 3;
+        state.atk += 20;
+        state.def += 20;
+        state.maxHp += 20;
+        if (state.race === "unlimited power") {
+          state.atk += 50;
+          state.def += 50;
+          state.maxHp += 50;
+        }
+        log(tr("learnedLimit"));
+      }
+    }
+
+    $("exploreBtn").onclick = () => {
+      if (state.inBattle) return log(tr("alreadyBattle"));
+      startBattle();
+      updateUI();
+    };
+    $("attackBtn").onclick = () => { attack(); updateUI(); };
+    $("skillBtn").onclick = async () => { await fruitSkill(); updateUI(); };
+    $("weaponSkillBtn").onclick = async () => { await weaponSkill(); updateUI(); };
+    $("defendBtn").onclick = () => { defend(); updateUI(); };
+    $("potionBtn").onclick = () => { usePotion(); updateUI(); };
+    $("runBtn").onclick = () => { runAway(); updateUI(); };
+
+    $("buyPotion").onclick = () => {
+      if (state.gold < 20) return log(tr("notEnoughGold"));
+      state.gold -= 20;
+      state.inventory.push("Health Potion");
+      log(tr("boughtPotion"));
+      updateUI();
+    };
+
+    $("buyWeapon").onclick = () => {
+      if (state.gold < 100) return log(tr("notEnoughGold"));
+      state.gold -= 100;
+      randomWeapon();
+      updateUI();
+    };
+
+    $("enchant").onclick = () => { enchantWeapon(); updateUI(); };
+    $("upgrade").onclick = () => { upgradeWeapon(); updateUI(); };
+    $("race").onclick = () => { rollRace(); updateUI(); };
+    $("fruitRoll").onclick = () => { rollFruit(); updateUI(); };
+    $("bodyRoll").onclick = () => { rollBodySkill(); updateUI(); };
+
+    $("equip").onclick = () => {
+      const item = $("equipSelect").value;
+      if (!item) return;
+      state.equipped = item;
+      if (state.weaponData[item]) state.atk = state.weaponData[item].atk;
+      log(tr("equipped", { item }));
+      updateUI();
+    };
+
+    $("eatFruit").onclick = () => {
+      const item = $("fruitSelect").value;
+      if (!item) return;
+      state.ownfruit = item;
+      log(tr("ateFruit", { item }));
+      awakenFruit();
+      updateUI();
+    };
+
+    $("save").onclick = () => {
+      localStorage.setItem("simple_rpg_save", JSON.stringify(state));
+      $("saveInfo").textContent = "Saved!";
+      log(tr("gameSaved"));
+    };
+
+    $("load").onclick = () => {
+      const raw = localStorage.getItem("simple_rpg_save");
+      if (!raw) return log(tr("noSave"));
+      try {
+        state = JSON.parse(raw);
+      log(tr("gameLoaded"));
+        updateUI();
+      } catch {
+      log(tr("saveCorrupted"));
+      }
+    };
+
+    async function initGame() {
+      const langChoice = await openChoice(I18N.en.langTitle, "", [
+        { label: "English", value: "en" },
+        { label: "한국어", value: "ko" }
+      ]);
+      state.lang = langChoice || "en";
+      applyLanguage();
+      const t = I18N[state.lang] || I18N.en;
+      const name = window.prompt(t.namePrompt, t.nameDefault);
+      state.name = (name && name.trim()) ? name.trim() : t.nameDefault;
+      updateUI();
+      log(tr("welcome"));
+    }
+
+    applyLanguage();
+    updateUI();
+    initGame();
+  </script>
+</body>
+</html>
