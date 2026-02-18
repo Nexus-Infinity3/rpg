@@ -1,4 +1,4 @@
-@doctype html
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -8,15 +8,17 @@
     @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
 
     :root {
-      --bg: #0f1115;
-      --panel: #151923;
-      --panel-2: #1b2230;
+      --bg: #0b0f16;
+      --panel: rgba(20, 26, 38, 0.9);
+      --panel-2: rgba(17, 23, 33, 0.92);
       --accent: #ffb703;
-      --accent-2: #219ebc;
-      --text: #e6edf3;
-      --muted: #9aa5b1;
+      --accent-2: #3a86ff;
+      --text: #eef2f6;
+      --muted: #a7b0bf;
       --danger: #ef476f;
       --good: #06d6a0;
+      --outline: rgba(255, 255, 255, 0.08);
+      --glow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
     * { box-sizing: border-box; }
@@ -24,33 +26,34 @@
       margin: 0;
       font-family: "Space Grotesk", system-ui, sans-serif;
       color: var(--text);
-      background: radial-gradient(1200px 600px at 20% 0%, #1a2130 0%, #0f1115 60%),
-                  radial-gradient(800px 500px at 90% 10%, #1b2b3b 0%, #0f1115 65%);
+      background: radial-gradient(1200px 600px at 20% 0%, #1a2130 0%, #0b0f16 60%),
+                  radial-gradient(900px 600px at 90% 5%, #1b2b3b 0%, #0b0f16 70%);
       min-height: 100vh;
     }
 
     .wrap {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 24px;
+      padding: 28px;
       display: grid;
       grid-template-columns: 1.2fr 0.8fr;
-      gap: 20px;
+      gap: 22px;
     }
 
     .card {
       background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 16px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--outline);
+      border-radius: 18px;
+      box-shadow: var(--glow);
       padding: 18px;
+      backdrop-filter: blur(18px);
     }
 
     .title {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      margin: 0 0 12px;
+      margin: 0 0 14px;
     }
 
     .title h1 {
@@ -68,14 +71,15 @@
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      gap: 12px;
     }
 
     .stat {
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 12px;
-      padding: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px;
+      padding: 12px;
       font-size: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
     }
 
     .stat strong { display: block; font-size: 16px; }
@@ -83,7 +87,7 @@
     .bar {
       height: 8px;
       border-radius: 6px;
-      background: #0c0f16;
+      background: #0b0f16;
       margin-top: 8px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.06);
@@ -93,19 +97,20 @@
     .btns {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+      gap: 12px;
+      margin-top: 16px;
     }
 
-    button {
+    button,
+    select {
       font-family: inherit;
-      background: #192233;
+      background: #171f2f;
       color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px 12px;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.2s ease;
+      transition: transform 0.1s ease, background 0.2s ease, border 0.2s ease;
     }
     button:hover { background: #22304a; transform: translateY(-1px); }
     button.primary { background: var(--accent); color: #121212; border: none; }
@@ -115,8 +120,8 @@
     .log {
       font-family: "JetBrains Mono", monospace;
       font-size: 12px;
-      background: #0c0f16;
-      border-radius: 10px;
+      background: #0b0f16;
+      border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.06);
       padding: 12px;
       height: 280px;
@@ -136,8 +141,8 @@
     }
 
     .pill {
-      background: rgba(255, 255, 255, 0.06);
-      padding: 4px 8px;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 12px;
       color: var(--muted);
@@ -157,6 +162,28 @@
 
     .muted { color: var(--muted); }
 
+    .body-skill-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .body-skill-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      font-size: 12px;
+    }
+
+    .body-skill-item.locked {
+      opacity: 0.6;
+      border-style: dashed;
+    }
+
     .modal {
       position: fixed;
       inset: 0;
@@ -173,8 +200,8 @@
     .modal-card {
       background: #151923;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 16px;
+      border-radius: 16px;
+      padding: 18px;
       width: min(520px, 100%);
       box-shadow: 0 20px 40px rgba(0,0,0,0.45);
     }
@@ -241,6 +268,7 @@
         <button id="attackBtn">Attack</button>
         <button id="skillBtn">Fruit Skill</button>
         <button id="weaponSkillBtn">Weapon Skill</button>
+        <button id="bodySkillBtn">Body Skill</button>
         <button id="defendBtn">Defend</button>
         <button id="potionBtn">Use Potion</button>
         <button id="runBtn" class="danger">Run</button>
@@ -275,7 +303,7 @@
         <div class="row"><span>Enchant Weapon</span><button id="enchant">Enchant</button></div>
         <div class="row"><span>Upgrade Weapon</span><button id="upgrade">Upgrade 200g</button></div>
         <div class="row"><span>Race Gacha</span><button id="race">Roll 300g</button></div>
-        <div class="row"><span>Fruit Gacha</span><button id="fruitRoll">Roll 150g</button></div>
+        <div class="row"><span>Fruit Gacha</span><button id="fruitRoll">Roll Free</button></div>
         <div class="row"><span>Roll Body Skill</span><button id="bodyRoll">Roll</button></div>
       </div>
 
@@ -297,6 +325,16 @@
         <div class="muted" id="essenceList">Essences: (none)</div>
         <div class="muted" id="achievementList">Achievements: (none)</div>
         <div class="muted" id="effectsList">Effects: (none)</div>
+      </div>
+
+
+      <div class="skills card" style="padding:12px">
+        <strong id="bodySkillWindowTitle">Body Skill Window</strong>
+        <div class="row">
+          <select id="bodySkillSelect" style="width:100%"></select>
+          <button id="equipBodySkill">Equip</button>
+        </div>
+        <div class="body-skill-list" id="bodySkillWindow"></div>
       </div>
 
       <div class="save card" style="padding:12px">
@@ -390,6 +428,13 @@
     const racelist = ["Human","Elf","Dwarf","Orc","Goblin","Mink","angel","demon","undead","dragonborn","unlimited power"];
     const fruitlist = ["control","fire","light","ice","eagal","illusionary"];
     const bodySkills = ["infinite","shving shadow","shrine","projection sorcery","blood Manipulation"];
+    const BODY_SKILL_DATA = {
+      "infinite": { implemented: true, mp: 20, effect: "instruct", turns: 2, label: "Infinite Evasion" },
+      "shving shadow": { implemented: false, label: "Shving Shadow" },
+      "shrine": { implemented: false, label: "Shrine" },
+      "projection sorcery": { implemented: false, label: "Projection Sorcery" },
+      "blood Manipulation": { implemented: false, label: "Blood Manipulation" }
+    };
 
     let state = {
       seed: Math.floor(Math.random() * 100000),
@@ -414,6 +459,7 @@
       ownfruit: "",
       awakened: false,
       bodySkill: null,
+      bodySkillsOwned: [],
       mastery: { Sword: 0, Axe: 0, Dagger: 0, Katana: 0, Guntlet: 0, Spear: 0 },
       effects: { aura: 0, parry: 0, focus: 0, instruct: 0, limit: 0 },
       enemy: null,
@@ -458,6 +504,7 @@
         attack: "Attack",
         fruitSkill: "Fruit Skill",
         weaponSkill: "Weapon Skill",
+        bodySkill: "Body Skill",
         defend: "Defend",
         potion: "Use Potion",
         run: "Run",
@@ -470,9 +517,11 @@
         enchant: "Enchant",
         upgrade: "Upgrade 200g",
         rollRace: "Roll 300g",
-        rollFruit: "Roll 150g",
+        rollFruit: "Roll Free",
         rollBody: "Roll",
         eatFruit: "Eat Fruit",
+        bodySkillWindowTitle: "Body Skill Window",
+        equipBodySkill: "Equip",
         langTitle: "Choose Language",
         namePrompt: "Enter your character name",
         nameDefault: "Adventurer",
@@ -522,6 +571,12 @@
           potionHeals: "Potion heals {heal}",
           foundFruit: "You found a mysterious fruit!",
           noWeaponSkill: "No weapon skill for this weapon",
+          noBodySkill: "No body skill equipped",
+          bodySkillNotImplemented: "{skill} is not implemented yet",
+          bodySkillUsed: "{skill} activated ({turns} turns)",
+          bodySkillEquipped: "Body skill equipped: {skill}",
+          bodySkillLocked: "{skill} is locked until implemented",
+          notEnoughMp: "Not enough MP",
           raceNow: "You are now a {race}!",
           bodyskillGot: "You have obtained the bodyskill: {skill}",
           instructDodged: "Instrict dodged the enemy attack"
@@ -532,6 +587,7 @@
         attack: "공격",
         fruitSkill: "열매 스킬",
         weaponSkill: "무기 스킬",
+        bodySkill: "체술",
         defend: "방어",
         potion: "포션 사용",
         run: "도망",
@@ -544,9 +600,11 @@
         enchant: "강화",
         upgrade: "200골드 업그레이드",
         rollRace: "300골드 뽑기",
-        rollFruit: "150골드 뽑기",
+        rollFruit: "무료 뽑기",
         rollBody: "뽑기",
         eatFruit: "열매 먹기",
+        bodySkillWindowTitle: "체술 창",
+        equipBodySkill: "장착",
         langTitle: "언어 선택",
         namePrompt: "캐릭터 이름을 입력하세요",
         nameDefault: "모험가",
@@ -596,6 +654,12 @@
           potionHeals: "포션으로 {heal} 회복",
           foundFruit: "신비한 열매를 발견했다!",
           noWeaponSkill: "이 무기에는 스킬이 없습니다",
+          noBodySkill: "장착한 체술이 없습니다",
+          bodySkillNotImplemented: "{skill} 체술은 아직 구현되지 않았습니다",
+          bodySkillUsed: "{skill} 발동 ({turns}턴)",
+          bodySkillEquipped: "체술 장착: {skill}",
+          bodySkillLocked: "{skill} 체술은 구현 전이라 잠겨 있습니다",
+          notEnoughMp: "MP가 부족합니다",
           raceNow: "{race} 종족이 되었습니다!",
           bodyskillGot: "바디스킬 획득: {skill}",
           instructDodged: "인스트릭트로 공격을 회피했습니다"
@@ -609,6 +673,7 @@
       $("attackBtn").textContent = t.attack;
       $("skillBtn").textContent = t.fruitSkill;
       $("weaponSkillBtn").textContent = t.weaponSkill;
+      $("bodySkillBtn").textContent = t.bodySkill;
       $("defendBtn").textContent = t.defend;
       $("potionBtn").textContent = t.potion;
       $("runBtn").textContent = t.run;
@@ -624,6 +689,8 @@
       $("fruitRoll").textContent = t.rollFruit;
       $("bodyRoll").textContent = t.rollBody;
       $("eatFruit").textContent = t.eatFruit;
+      $("bodySkillWindowTitle").textContent = t.bodySkillWindowTitle;
+      $("equipBodySkill").textContent = t.equipBodySkill;
     }
 
     function tr(key, vars) {
@@ -700,6 +767,30 @@
       if (state.effects.instruct > 0) fx.push(`Instrict ${state.effects.instruct}`);
       if (state.effects.limit > 0) fx.push(`Limit ${state.effects.limit}`);
       $("effectsList").textContent = `Effects: ${fx.join(", ") || "(none)"}`;
+
+      const bodySel = $("bodySkillSelect");
+      bodySel.innerHTML = "";
+      state.bodySkillsOwned.forEach((name) => {
+        const info = BODY_SKILL_DATA[name];
+        if (!info || !info.implemented) return;
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = `${name} (MP ${info.mp})`;
+        bodySel.appendChild(opt);
+      });
+
+      const bodyWrap = $("bodySkillWindow");
+      bodyWrap.innerHTML = "";
+      Object.entries(BODY_SKILL_DATA).forEach(([name, info]) => {
+        const owned = state.bodySkillsOwned.includes(name);
+        const div = document.createElement("div");
+        div.className = `body-skill-item ${info.implemented ? "" : "locked"}`;
+        const equipMark = state.bodySkill === name ? " • equipped" : "";
+        const ownMark = owned ? "owned" : "not owned";
+        const usableMark = info.implemented ? `usable (MP ${info.mp})` : "locked";
+        div.innerHTML = `<span>${name}${equipMark}</span><span class="pill">${ownMark} / ${usableMark}</span>`;
+        bodyWrap.appendChild(div);
+      });
 
       if (!state.enemy) {
         $("enemyName").textContent = "No Enemy";
@@ -836,8 +927,6 @@
     }
 
     function rollFruit() {
-      if (state.gold < 150) return log(tr("notEnoughGold"));
-      state.gold -= 150;
       const fruit = fruitlist[Math.floor(Math.random() * fruitlist.length)];
       state.inventory.push(fruit);
       log(tr("youObtained", { item: `${fruit} relic` }));
@@ -845,8 +934,13 @@
 
     function rollBodySkill() {
       const skill = bodySkills[Math.floor(Math.random() * bodySkills.length)];
-      state.bodySkill = skill;
+      if (!state.bodySkillsOwned.includes(skill)) state.bodySkillsOwned.push(skill);
+      const info = BODY_SKILL_DATA[skill];
+      if (info && info.implemented) {
+        state.bodySkill = skill;
+      }
       log(tr("bodyskillGot", { skill }));
+      if (info && !info.implemented) log(tr("bodySkillLocked", { skill }));
     }
 
     function awakenFruit() {
@@ -1031,6 +1125,19 @@
       enemyTurn();
     }
 
+    async function useBodySkill() {
+      if (!state.inBattle || !state.enemy) return log(tr("noEnemy"));
+      if (!state.bodySkill) return log(tr("noBodySkill"));
+      const data = BODY_SKILL_DATA[state.bodySkill];
+      if (!data || !data.implemented) return log(tr("bodySkillNotImplemented", { skill: state.bodySkill }));
+      if (state.mp < data.mp) return log(tr("notEnoughMp"));
+
+      state.mp -= data.mp;
+      if (data.effect === "instruct") state.effects.instruct = Math.max(state.effects.instruct, data.turns);
+      log(tr("bodySkillUsed", { skill: data.label || state.bodySkill, turns: data.turns }));
+      enemyTurn();
+    }
+
     async function weaponSkill() {
       if (!state.inBattle || !state.enemy) return log(tr("noEnemy"));
       if (!state.equipped || !state.weaponData[state.equipped]) return log(tr("noWeapon"));
@@ -1147,6 +1254,7 @@
     $("attackBtn").onclick = () => { attack(); updateUI(); };
     $("skillBtn").onclick = async () => { await fruitSkill(); updateUI(); };
     $("weaponSkillBtn").onclick = async () => { await weaponSkill(); updateUI(); };
+    $("bodySkillBtn").onclick = async () => { await useBodySkill(); updateUI(); };
     $("defendBtn").onclick = () => { defend(); updateUI(); };
     $("potionBtn").onclick = () => { usePotion(); updateUI(); };
     $("runBtn").onclick = () => { runAway(); updateUI(); };
@@ -1171,6 +1279,16 @@
     $("race").onclick = () => { rollRace(); updateUI(); };
     $("fruitRoll").onclick = () => { rollFruit(); updateUI(); };
     $("bodyRoll").onclick = () => { rollBodySkill(); updateUI(); };
+
+    $("equipBodySkill").onclick = () => {
+      const skill = $("bodySkillSelect").value;
+      if (!skill) return log(tr("noBodySkill"));
+      const info = BODY_SKILL_DATA[skill];
+      if (!info || !info.implemented) return log(tr("bodySkillLocked", { skill }));
+      state.bodySkill = skill;
+      log(tr("bodySkillEquipped", { skill }));
+      updateUI();
+    };
 
     $("equip").onclick = () => {
       const item = $("equipSelect").value;
@@ -1201,10 +1319,10 @@
       if (!raw) return log(tr("noSave"));
       try {
         state = JSON.parse(raw);
-      log(tr("gameLoaded"));
+        log(tr("gameLoaded"));
         updateUI();
       } catch {
-      log(tr("saveCorrupted"));
+        log(tr("saveCorrupted"));
       }
     };
 
